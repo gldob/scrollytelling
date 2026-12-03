@@ -5,7 +5,7 @@ from datetime import datetime
 
 # --- 1. Konfiguration ---
 filtered_dir = './gtfs_filtered/'
-output_file = './trips.geojson' 
+output_file = './public/trips.geojson'
 target_date_str = '20260619'  # HIER IHR GÜLTIGES DATUM EINTRAGEN (Format: YYYYMMDD)
 
 print(f"Starte Verarbeitung für das Datum: {target_date_str}...")
@@ -111,7 +111,8 @@ geojson_data = {
     "features": features
 }
 
+os.makedirs(os.path.dirname(output_file), exist_ok=True)
 with open(output_file, 'w', encoding='utf-8') as f:
-    json.dump(geojson_data, f, ensure_ascii=False, indent=2)
+    json.dump(geojson_data, f, ensure_ascii=False, separators=(',', ':'))
 
 print(f"Erfolgreich! {len(features)} animierbare Fahrten in {output_file} exportiert.")

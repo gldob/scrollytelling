@@ -10,7 +10,7 @@ const map = new maplibregl.Map({
 });
 
 map.addControl(new maplibregl.AttributionControl({
-    customAttribution: '© <a href="https://carto.com/">CARTO</a> | Daten: Rottal Auto AG'
+    customAttribution: '© <a href="https://carto.com/">CARTO</a> | Daten: Rottal Auto AG via <a href="https://opentransportdata.swiss/">opentransportdata.swiss</a> (19.06.2026)'
 }), 'bottom-right');
 
 const scroller = scrollama();
@@ -55,10 +55,13 @@ function getInterpolatedPosition(coords, times, currentMinute) {
 }
 
 map.on('load', () => {
-    // Datenquelle für dynamische Trip-Linien
+    // Datenquelle für dynamische Trip-Linien (wird nach einmaligem Fetch befüllt)
     map.addSource('trips-source', {
         type: 'geojson',
-        data: 'trips.geojson',
+        data: {
+            type: 'FeatureCollection',
+            features: []
+        },
         lineMetrics: true
     });
 
@@ -150,10 +153,18 @@ map.on('load', () => {
         }, 'vehicles-layer');
     }
 
-    // Daten in den RAM laden
+    // Daten einmalig laden und sowohl für MapLibre als auch für die Animation nutzen
     fetch('./trips.geojson')
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`Fehler beim Laden von trips.geojson (HTTP ${response.status})`);
+            }
+            return response.json();
+        })
         .then(data => {
+            if (map.getSource('trips-source')) {
+                map.getSource('trips-source').setData(data);
+            }
             allTrips = data.features;
 
             // Graph generieren (04:00 bis 27:59)
@@ -195,6 +206,9 @@ map.on('load', () => {
                 animationStarted = true;
                 requestAnimationFrame(animateVehicles);
             }
+        })
+        .catch(error => {
+            console.error('Konnte Fahrplandaten nicht laden:', error);
         });
 });
 

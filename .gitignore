@@ -15,3 +15,7 @@ routen.geojson
 .idea/
 .DS_Store
 *.pyc
+
+# Cloudflare Wrangler & Node
+node_modules/
+.wrangler/
